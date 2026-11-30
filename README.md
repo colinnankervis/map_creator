@@ -1,6 +1,6 @@
 # map_creator
 
-For making map trees and maps
+For making map trees and maps. The unbuilt utility is `docs/architecture/map-creator.md`.
 
 Lanes:
 

@@ -1,7 +1,8 @@
 ## Project instructions
 
 - Map creator utility only. A same-named type in protocol/ is the definition; this tree is an implementation.
-- The program is `map_creator.c`. The test is `map_creator_test.c`. The binary is `build/map_creator`.
+- The program is `map_creator.c`. The test is `map_creator_test.c`. The binary is `build/map_creator`. `make test` builds and runs the test. `make` builds the utility.
+- `docs/architecture/map-creator.md` is the unbuilt utility. It calls the ruleset `generate` export. It does not link simulation.
 
 ## Branch rules
 

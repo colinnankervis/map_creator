@@ -21,7 +21,7 @@ int main(void)
 	const char *script =
 		"seed 4\n"
 		"paint 0 0 W\n"
-		"paint 1 0 desert\n"
+		"paint 1 0 coast\n"
 		"rect 2 2 3 3 F\n"
 		"show\n"
 		"generate\n"
@@ -50,9 +50,42 @@ int main(void)
 	fclose(in);
 	fclose(out);
 	fclose(err);
-	expect(out_buf != NULL && out_buf[0] == 'W' && out_buf[1] == 'D', "show water desert");
+	expect(out_buf != NULL && out_buf[0] == 'W' && out_buf[1] == 'C', "show water coast");
 	expect(strstr(out_buf, "FF") != NULL, "show forest");
 	expect(err_n == 0, "no errors");
+	free(out_buf);
+	free(err_buf);
+	out_buf = NULL;
+	out_n = 0;
+	err_buf = NULL;
+	err_n = 0;
+	script = "seed 1\n"
+		 "generate\n"
+		 "preview\n"
+		 "quit\n";
+	in = fmemopen((void *)script, strlen(script), "r");
+	out = open_memstream(&out_buf, &out_n);
+	err = open_memstream(&err_buf, &err_n);
+	expect(in != NULL && out != NULL && err != NULL, "block streams");
+	if (in == NULL || out == NULL || err == NULL)
+		return 1;
+	expect(map_creator_run(in, out, err) == 0, "block run");
+	fclose(in);
+	fclose(out);
+	fclose(err);
+	expect(out_buf != NULL && strcmp(out_buf,
+		      "FPFFWPFWWF\n"
+		      "PFPPFFPPWF\n"
+		      "FWWPWFPPPW\n"
+		      "PWFWFPPPWP\n"
+		      "PWWWWPFWFF\n"
+		      "WFFPFWWWPP\n"
+		      "PFPFWWPWFP\n"
+		      "FPFPFWFWPF\n"
+		      "WFFFPWWFFP\n"
+		      "PWFWFWPPWF\n") == 0,
+	       "preview block type");
+	expect(err_n == 0, "block errors");
 	rs = sim_ruleset6_export();
 	expect(rs->load("/tmp/map-creator-leaf.str", &image, &nbytes) == 0 && image != NULL, "load");
 	if (image != NULL) {

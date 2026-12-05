@@ -25,7 +25,7 @@ static char terrain_letter(uint8_t t)
 	if (t == PROTO_TERRAIN_WATER)
 		return 'W';
 	if (t == PROTO_TERRAIN_COAST)
-		return 'D';
+		return 'C';
 	if (t == PROTO_TERRAIN_PLAINS)
 		return 'P';
 	if (t == PROTO_TERRAIN_FOREST)
@@ -40,7 +40,7 @@ static int terrain_of(const char *s, uint8_t *out)
 	if (s == NULL || s[0] == '\0' || s[1] == '\0') {
 		if (s != NULL && (s[0] == 'W' || s[0] == 'w'))
 			*out = PROTO_TERRAIN_WATER;
-		else if (s != NULL && (s[0] == 'D' || s[0] == 'd'))
+		else if (s != NULL && (s[0] == 'C' || s[0] == 'c'))
 			*out = PROTO_TERRAIN_COAST;
 		else if (s != NULL && (s[0] == 'P' || s[0] == 'p'))
 			*out = PROTO_TERRAIN_PLAINS;
@@ -54,7 +54,7 @@ static int terrain_of(const char *s, uint8_t *out)
 	}
 	if (strcasecmp(s, "water") == 0)
 		*out = PROTO_TERRAIN_WATER;
-	else if (strcasecmp(s, "desert") == 0)
+	else if (strcasecmp(s, "coast") == 0)
 		*out = PROTO_TERRAIN_COAST;
 	else if (strcasecmp(s, "plains") == 0)
 		*out = PROTO_TERRAIN_PLAINS;
@@ -84,6 +84,9 @@ static void cmd_show(const struct studio *st, FILE *out)
 	}
 }
 
+/* The letter is the terrain that fills the block. A clump, and the
+ * coast band inside a water block, do not change it.
+ */
 static void cmd_preview(const struct studio *st, FILE *out)
 {
 	const struct proto_map6_cell *cells;
@@ -96,10 +99,27 @@ static void cmd_preview(const struct studio *st, FILE *out)
 	cells = (const struct proto_map6_cell *)(st->bytes + 64 + sizeof(struct proto_map6_chunk));
 	for (y = 0; y < COARSE; y++) {
 		for (x = 0; x < COARSE; x++) {
-			uint32_t cx = x * BLOCK + BLOCK / 2u;
-			uint32_t cy = y * BLOCK + BLOCK / 2u;
+			unsigned count[6] = { 0 };
+			unsigned by;
+			unsigned bx;
+			unsigned best = 0;
+			unsigned t;
 
-			fputc(terrain_letter(cells[cy * 200u + cx].terrain_id), out);
+			for (by = 0; by < BLOCK; by++) {
+				for (bx = 0; bx < BLOCK; bx++) {
+					uint32_t id = cells[(y * BLOCK + by) * 200u +
+							   (x * BLOCK + bx)]
+							      .terrain_id;
+
+					if (id < 6u)
+						count[id]++;
+				}
+			}
+			for (t = 1; t < 6u; t++) {
+				if (count[t] > count[best])
+					best = t;
+			}
+			fputc(terrain_letter((uint8_t)best), out);
 		}
 		fputc('\n', out);
 	}

@@ -11,11 +11,11 @@ One Ruleset 6 leaf, side 200. No scaffold directory yet. No workers, no memfds, 
 The operator paints a 10×10 coarse grid. Each coarse cell is a 20×20 block of the leaf. The command loop is:
 
 - `show` prints the 10×10 grid.
-- `paint x y T` sets one coarse cell. `T` is `W`, `D`, `P`, `F`, `M`, or water, desert, plains, forest, or mountain. Terrain 2 is desert. The macro remains `PROTO_TERRAIN_COAST`.
+- `paint x y T` sets one coarse cell. `T` is `W`, `C`, `P`, `F`, `M`, or water, coast, plains, forest, or mountain.
 - `rect x0 y0 x1 y1 T` sets a block of coarse cells.
 - `seed N` sets the detail seed.
 - `generate` calls the ruleset export and keeps the STR6 in memory.
-- `preview` prints one character per coarse cell from that fill.
+- `preview` prints one character per coarse cell, the terrain that fills that block. A plains or forest clump does not change the letter. The coast band inside a water block leaves the letter water.
 - `write <path>` writes one STR6.
 
 An unpainted coarse cell is passed as 0. The export chooses water, plains, or forest from the seed. The same seed and the same paint write the same file. `noise` is a separate fill that sprinkles terrain for a regression test. The interactive path does not call it.

@@ -3,9 +3,10 @@
 
 #include <stdio.h>
 
-/* Read commands from in. show and preview write to out. Diagnostics
- * go to err. 0 when the session ends cleanly.
+/* Read the preview file and write outdir/scaffold and
+ * outdir/leaf/0.str through leaf/15.str. 0 when every file is
+ * in place.
  */
-int map_creator_run(FILE *in, FILE *out, FILE *err);
+int map_creator_batch(const char *previews, const char *outdir, FILE *err);
 
 #endif

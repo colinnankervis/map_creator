@@ -1,6 +1,6 @@
 # map_creator
 
-For making map trees and maps. The unbuilt utility is `docs/architecture/map-creator.md`.
+Writes `scaffold` and sixteen Ruleset 6 leaves from one preview file. `docs/architecture/map-creator.md`.
 
 Lanes:
 
